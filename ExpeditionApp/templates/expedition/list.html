@@ -6,7 +6,13 @@
 {% block content %}
 
 <h2>Expéditions publiées</h2>
-
+{% if user.is_authenticated %}
+    {% if user.entreprise.type_entreprise == 'chargeur' %}
+        <a href="{% url 'expedition:ajouter' %}">
+            Publier une expédition
+        </a>
+    {% endif %}
+{% endif %}
 <div class="card">
     <table>
         <thead>

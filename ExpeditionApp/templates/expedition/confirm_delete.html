@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer une expédition{% endblock %}
+
+{% block content %}
+
+<h2>Supprimer une expédition</h2>
+
+<p>Voulez-vous vraiment supprimer l'expédition
+    {{ expedition.reference }} ?
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Confirmer</button>
+</form>
+
+<a href="{% url 'expedition:detail' expedition.reference %}">
+    Annuler
+</a>
+
+{% endblock %}

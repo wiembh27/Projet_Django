@@ -128,6 +128,8 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL= "EntrepriseApp.Utilisateur"
 
-LOGIN_URL = 'Login'
+AUTH_USER_MODEL = 'EntrepriseApp.Utilisateur'
+
+LOGIN_URL = 'login'
 LOGIN_REDIRECT_URL = 'expedition:liste'
-LOGOUT_REDIRECT_URL = 'Login'
+LOGOUT_REDIRECT_URL = 'expedition:liste'

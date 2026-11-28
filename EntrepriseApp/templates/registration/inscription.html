@@ -3,15 +3,13 @@
 {% block title %}Inscription{% endblock %}
 
 {% block content %}
-
 <h2>Inscription</h2>
 
 <form method="post">
     {% csrf_token %}
     {{ form.as_p }}
-    <button type="submit">Créer un compte</button>
+    <button type="submit">Créer mon compte</button>
 </form>
 
-<a href="{% url 'Login' %}">Déjà inscrit ?</a>
-
+<a href="{% url 'login' %}">Déjà inscrit ?</a>
 {% endblock %}

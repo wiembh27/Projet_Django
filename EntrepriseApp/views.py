@@ -1,13 +1,10 @@
-
-from django.views.generic.edit import CreateView
+from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
-from .forms import InscriptionForm, EntrepriseForm
-from django.http import HttpResponse
+from django.urls import reverse_lazy
+from django.views.generic.edit import CreateView
 from django.shortcuts import render, get_object_or_404, redirect
 from .models import Entreprise
 from .forms import InscriptionForm
-from django.contrib.auth import login
-from django.urls import reverse_lazy
 
 
 def home(request):
@@ -40,20 +37,10 @@ def detail_entreprise(request, pk):
         {'entreprise': entreprise}
     )
 
-def inscription_view(request):
-    if request.method == 'POST':
-        form = InscriptionForm(request.POST)
-        if form.is_valid():
-            utilisateur = form.save()
-            login(request, utilisateur)
-            return redirect('entreprises:ajouter')
-    else:
-        form = InscriptionForm()
 
-    return render(request, 'registration/inscription.html', {'form': form})     
 class InscriptionView(CreateView):
     form_class = InscriptionForm
-    template_name = 'offre/inscription.html'
+    template_name = 'registration/inscription.html'
     success_url = reverse_lazy('entreprises:ajouter')
 
     def form_valid(self, form):
@@ -64,19 +51,16 @@ class InscriptionView(CreateView):
 
 class EntrepriseCreateView(LoginRequiredMixin, CreateView):
     model = Entreprise
-    form_class = EntrepriseForm
+    fields = ['raison_sociale', 'matricule_fiscal',
+              'type_entreprise', 'adresse']
     template_name = 'entreprise/form.html'
     success_url = reverse_lazy('expedition:liste')
 
-    def form_valid(self, form):
-        form.instance.utilisateur = self.request.user
-        return super().form_valid(form)
-
-class EntrepriseCreateView(LoginRequiredMixin, CreateView):
-    model = Entreprise
-    fields = ['raison_sociale', 'matricule_fiscal', 'type_entreprise', 'adresse']
-    template_name = 'entreprise/form.html'
-    success_url = reverse_lazy('expedition:liste')
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            if hasattr(request.user, 'entreprise'):
+                return redirect('expedition:liste')
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         form.instance.utilisateur = self.request.user

@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Détail expédition{% endblock %}
@@ -20,16 +19,25 @@
     <p><strong>Statut :</strong> {{ expedition.get_statut_display }}</p>
     <p><strong>Description :</strong> {{ expedition.description|default:"Aucune description" }}</p>
 
-    <form method="post"
-          action="{% url 'expedition:delete' expedition.pk %}"
-          onsubmit="return confirm('Confirmer la suppression ?');">
+    {% if user.is_authenticated %}
 
-        {% csrf_token %}
+        {% if user.entreprise == expedition.entreprise %}
+            <a href="{% url 'expedition:modifier' expedition.reference %}">
+                Modifier
+            </a>
 
-        <button type="submit" class="danger">
-            Supprimer l'expédition
-        </button>
-    </form>
+            <a href="{% url 'expedition:supprimer' expedition.reference %}">
+                Supprimer
+            </a>
+        {% endif %}
+
+        {% if user.entreprise.type_entreprise == 'transporteur' and expedition.statut == 'publiee' %}
+            <a href="{% url 'offres:ajouter' %}">
+                Proposer une offre
+            </a>
+        {% endif %}
+
+    {% endif %}
 </div>
 
 <h3>Offres associées</h3>

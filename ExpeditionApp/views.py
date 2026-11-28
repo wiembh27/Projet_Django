@@ -1,9 +1,10 @@
-
 from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.decorators.http import require_POST
-from django.shortcuts import render, redirect
+from django.urls import reverse_lazy
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from EntrepriseApp.mixins import ChargeurRequisMixin
 from .models import Expedition
+from .forms import ExpeditionForm
 from OffreApp.models import Offre
 
 
@@ -63,19 +64,40 @@ def detail_expedition_reference(request, reference):
     return detailsExpedition(request, expedition.pk)
 
 
-@require_POST
-def deleteExpedition(request, pk):
-    expedition = get_object_or_404(Expedition, pk=pk)
-    expedition.delete()
+class ExpeditionCreateView(ChargeurRequisMixin, CreateView):
+    model = Expedition
+    form_class = ExpeditionForm
+    template_name = 'expedition/form.html'
+    success_url = reverse_lazy('expedition:liste')
 
-    return redirect('expedition:liste')
+    def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise
+        return super().form_valid(form)
 
-def inscription_view(request):
-    if request.method == 'POST':
-        form = InscriptionForm(request.POST)
-        if form.is_valid():
-            form.save()
-            return redirect('Login')
-    else:
-        form = InscriptionForm()
 
+class ExpeditionsDeMonEntrepriseMixin:
+    def get_queryset(self):
+        return Expedition.objects.filter(
+            entreprise=self.request.user.entreprise
+        )
+
+
+class ExpeditionUpdateView(ChargeurRequisMixin,
+                           ExpeditionsDeMonEntrepriseMixin,
+                           UpdateView):
+    model = Expedition
+    form_class = ExpeditionForm
+    template_name = 'expedition/form.html'
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+    success_url = reverse_lazy('expedition:liste')
+
+
+class ExpeditionDeleteView(ChargeurRequisMixin,
+                           ExpeditionsDeMonEntrepriseMixin,
+                           DeleteView):
+    model = Expedition
+    template_name = 'expedition/confirm_delete.html'
+    slug_field = 'reference'
+    slug_url_kwarg = 'reference'
+    success_url = reverse_lazy('expedition:liste')

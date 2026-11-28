@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer une offre{% endblock %}
+
+{% block content %}
+
+<h2>Supprimer une offre</h2>
+
+<p>Voulez-vous vraiment supprimer l'offre n°{{ offre.pk }} ?</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Confirmer</button>
+</form>
+
+<a href="{% url 'offres:detail' offre.pk %}">
+    Annuler
+</a>
+
+{% endblock %}

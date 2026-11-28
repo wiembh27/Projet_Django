@@ -52,24 +52,20 @@
     </p>
 </div>
 
-<div class="card">
-    <h3>Supprimer cette offre</h3>
+{% if user.is_authenticated %}
+    {% if user.entreprise == offre.transporteur %}
 
-    <p>
-        Attention : cette action est définitive.
-    </p>
+        <div class="card">
+            <a href="{% url 'offres:modifier' offre.pk %}">
+                Modifier
+            </a>
 
-    <form
-        method="post"
-        action="{% url 'offres:supprimer' offre.pk %}"
-        onsubmit="return confirm('Confirmer la suppression de cette offre ?');"
-    >
-        {% csrf_token %}
+            <a href="{% url 'offres:supprimer' offre.pk %}">
+                Supprimer
+            </a>
+        </div>
 
-        <button type="submit" class="danger">
-            Supprimer l'offre
-        </button>
-    </form>
-</div>
+    {% endif %}
+{% endif %}
 
 {% endblock %}

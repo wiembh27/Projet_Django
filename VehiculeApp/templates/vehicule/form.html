@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Véhicule{% endblock %}
+
+{% block content %}
+
+{% if object %}
+    <h2>Modifier un véhicule</h2>
+{% else %}
+    <h2>Ajouter un véhicule</h2>
+{% endif %}
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Enregistrer</button>
+</form>
+
+<a href="{% url 'vehicules:liste' %}">Retour</a>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer un véhicule{% endblock %}
+
+{% block content %}
+
+<h2>Supprimer un véhicule</h2>
+
+<p>Voulez-vous vraiment supprimer le véhicule
+    {{ vehicule.immatriculation }} ?
+</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="danger">Confirmer</button>
+</form>
+
+<a href="{% url 'vehicules:detail' vehicule.pk %}">
+    Annuler
+</a>
+
+{% endblock %}

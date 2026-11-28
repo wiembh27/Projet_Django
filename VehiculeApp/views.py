@@ -1,9 +1,10 @@
-
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.decorators.http import require_POST
 from django.contrib import messages
-
+from django.urls import reverse_lazy
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from EntrepriseApp.mixins import TransporteurRequisMixin
 from .models import Vehicule
+from .forms import VehiculeForm
 from OffreApp.models import Offre
 
 
@@ -34,23 +35,58 @@ def detail_vehicule(request, pk):
     )
 
 
-@require_POST
-def supprimer_vehicule(request, pk):
-    vehicule = get_object_or_404(Vehicule, pk=pk)
+class VehiculeCreateView(TransporteurRequisMixin, CreateView):
+    model = Vehicule
+    form_class = VehiculeForm
+    template_name = 'vehicule/form.html'
+    success_url = reverse_lazy('vehicules:liste')
 
-    if Offre.objects.filter(vehicule=vehicule).exists():
-        messages.error(
-            request,
-            "Impossible de supprimer ce véhicule : "
-            "des offres lui sont associées."
+    def form_valid(self, form):
+        form.instance.entreprise = self.request.user.entreprise
+        return super().form_valid(form)
+
+
+class VehiculesDeMonEntrepriseMixin:
+    def get_queryset(self):
+        return Vehicule.objects.filter(
+            entreprise=self.request.user.entreprise
         )
-        return redirect('vehicules:detail', pk=pk)
 
-    vehicule.delete()
 
-    messages.success(
-        request,
-        "Le véhicule a été supprimé avec succès."
-    )
+class VehiculeUpdateView(TransporteurRequisMixin,
+                        VehiculesDeMonEntrepriseMixin,
+                        UpdateView):
+    model = Vehicule
+    form_class = VehiculeForm
+    template_name = 'vehicule/form.html'
+    success_url = reverse_lazy('vehicules:liste')
 
-    return redirect('vehicules:liste')
+
+class VehiculeDeleteView(TransporteurRequisMixin,
+                        VehiculesDeMonEntrepriseMixin,
+                        DeleteView):
+    model = Vehicule
+    template_name = 'vehicule/confirm_delete.html'
+    success_url = reverse_lazy('vehicules:liste')
+
+    def form_valid(self, form):
+        if Offre.objects.filter(vehicule=self.object).exists():
+            messages.error(
+                self.request,
+                "Impossible de supprimer ce véhicule : "
+                "des offres lui sont associées."
+            )
+            return redirect('vehicules:detail', pk=self.object.pk)
+
+        return super().form_valid(form)
+
+
+from django.views.generic import ListView
+
+
+class MesVehiculesView(TransporteurRequisMixin,
+                       VehiculesDeMonEntrepriseMixin,
+                       ListView):
+    model = Vehicule
+    template_name = 'vehicule/liste.html'
+    context_object_name = 'vehicules'

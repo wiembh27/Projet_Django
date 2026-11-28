@@ -43,26 +43,19 @@
     </p>
 </div>
 
-<div class="card">
-    <h3>Supprimer ce véhicule</h3>
+{% if user.is_authenticated %}
+    {% if user.entreprise == vehicule.entreprise %}
 
-    <p>
-        Attention : la suppression est définitive.
-        Un véhicule associé à une offre ne peut
-        pas être supprimé.
-    </p>
+        <div class="card">
+            <a href="{% url 'vehicules:modifier' vehicule.pk %}">
+                Modifier
+            </a>
 
-    <form
-        method="post"
-        action="{% url 'vehicules:supprimer' vehicule.pk %}"
-        onsubmit="return confirm('Confirmer la suppression de ce véhicule ?');"
-    >
-        {% csrf_token %}
+            <a href="{% url 'vehicules:supprimer' vehicule.pk %}">
+                Supprimer
+            </a>
+        </div>
 
-        <button type="submit" class="danger">
-            Supprimer le véhicule
-        </button>
-    </form>
-</div>
-
+    {% endif %}
+{% endif %}
 {% endblock %}

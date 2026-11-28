@@ -6,7 +6,13 @@
 {% block content %}
 
 <h2>Liste des offres</h2>
-
+{% if user.is_authenticated %}
+    {% if user.entreprise.type_entreprise == 'transporteur' %}
+        <a href="{% url 'offres:ajouter' %}">
+            Proposer une offre
+        </a>
+    {% endif %}
+{% endif %}
 <div class="card">
     <table>
         <thead>
